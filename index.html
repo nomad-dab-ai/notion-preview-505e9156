@@ -1,0 +1,160 @@
+<!DOCTYPE html><html lang="ko"><head><meta charset="UTF-8"/><meta name="viewport" content="width=device-width,initial-scale=1.0"/><script>
+(function(){
+  var __k="4e9212a3-a9c4-4ef0-bb2f-9ee090c57117";
+  var __a=null;
+  var __c=null;
+  if(!__k&&!__c)return;
+  var _f=window.fetch;
+  function patchUrls(data){
+    if(!__a)return data;
+    try{
+      var s=JSON.stringify(data);
+      var keys=Object.keys(__a);
+      for(var i=0;i<keys.length;i++){s=s.split(keys[i]).join(__a[keys[i]]);}
+      return JSON.parse(s);
+    }catch(e){return data;}
+  }
+  window.fetch=function(url,opts){
+    var u=typeof url==="string"?url:String(url);
+    if(!u.startsWith("/api/notion/"))return _f.apply(this,arguments);
+    var path=u.slice("/api/notion".length);
+    var method=(opts&&opts.method)||"GET";
+    var body;
+    try{body=opts&&opts.body?JSON.parse(opts.body):undefined;}catch(e){body=opts&&opts.body;}
+    if(__c){
+      var ck=method+":"+path+":"+(body?JSON.stringify(body):"");
+      if(__c[ck]){
+        return Promise.resolve(new Response(JSON.stringify(patchUrls(__c[ck])),{
+          status:200,headers:{"Content-Type":"application/json"}
+        }));
+      }
+    }
+    if(!__k)return Promise.reject(new Error("no deploy key"));
+    return _f("https://misiso.com/api/notion/deploy-proxy",{
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({deployKey:__k,path:path,method:method,body:body})
+    }).then(function(r){
+      var status=r.status;
+      return r.json().then(function(data){
+        return new Response(JSON.stringify(patchUrls(data)),{
+          status:status,
+          headers:{"Content-Type":"application/json"}
+        });
+      });
+    });
+  };
+})();
+</script>
+<meta property="og:type" content="website"/>
+<meta property="og:title" content="Notion Code Preview"/>
+<meta property="og:description" content="Built with Notion Code Previewer"/>
+<meta property="og:image" content="https://nomad-dab-ai.github.io/notion-preview-505e9156/og-image.png"/>
+<meta property="og:image:width" content="1200"/>
+<meta property="og:image:height" content="630"/>
+<meta name="twitter:card" content="summary_large_image"/>
+<meta name="twitter:image" content="https://nomad-dab-ai.github.io/notion-preview-505e9156/og-image.png"/>
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D'http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg'%20viewBox%3D'0%200%2032%2032'%3E%3Crect%20width%3D'32'%20height%3D'32'%20rx%3D'6'%20fill%3D'%25236366f1'%2F%3E%3Ctext%20x%3D'16'%20y%3D'22'%20text-anchor%3D'middle'%20font-size%3D'18'%20fill%3D'white'%20font-family%3D'sans-serif'%3EN%3C%2Ftext%3E%3C%2Fsvg%3E"/>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root {
+  --bg: #fdfaf6;
+  --bg-alt: #f6efe6;
+  --ink: #2d2620;
+  --muted: #7a6e62;
+  --accent: #e8a87c;
+  --accent-deep: #c97a4f;
+  --line: #ebe2d4;
+  --card: #ffffff;
+  --radius: 16px;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+html, body { font-family: 'Pretendard', 'Noto Sans KR', system-ui, sans-serif; color: var(--ink); background: var(--bg); line-height: 1.6; }
+a { color: inherit; text-decoration: none; }
+button { font: inherit; cursor: pointer; border: none; background: none; color: inherit; }
+img { max-width: 100%; display: block; }
+.app { min-height: 100vh; display: flex; flex-direction: column; }
+main { flex: 1; }
+
+.nav { position: sticky; top: 0; z-index: 30; background: rgba(253,250,246,0.92); backdrop-filter: blur(10px); border-bottom: 1px solid var(--line); }
+.nav-inner { max-width: 1100px; margin: 0 auto; padding: 16px 24px; display: flex; align-items: center; gap: 32px; }
+.nav-logo { font-weight: 700; font-size: 18px; }
+.nav-links { display: flex; gap: 24px; flex: 1; }
+.nav-links a { color: var(--muted); font-size: 15px; }
+.nav-links a:hover { color: var(--ink); }
+.nav-cta { background: var(--accent); color: #fff; padding: 10px 20px; border-radius: 999px; font-weight: 600; font-size: 14px; }
+.nav-cta:hover { background: var(--accent-deep); }
+
+.detail { padding: 60px 24px 100px; }
+.detail-inner { max-width: 1100px; margin: 0 auto; }
+.breadcrumb { display: flex; gap: 8px; color: var(--muted); font-size: 14px; margin-bottom: 24px; }
+.breadcrumb a:hover { color: var(--ink); }
+.breadcrumb-sep { opacity: 0.5; }
+
+.detail-hero { display: grid; grid-template-columns: 1.1fr 1fr; gap: 48px; align-items: start; margin-bottom: 64px; }
+.detail-thumb { aspect-ratio: 4/3; background: var(--bg-alt); border-radius: var(--radius); overflow: hidden; }
+.detail-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.detail-thumb-placeholder { display: flex; align-items: center; justify-content: center; height: 100%; font-size: 64px; opacity: 0.3; }
+.detail-status { display: inline-block; background: var(--bg-alt); color: var(--accent-deep); padding: 6px 14px; border-radius: 999px; font-size: 13px; font-weight: 600; margin-bottom: 16px; }
+.detail-status.is-closed { background: rgba(45,38,32,0.08); color: var(--muted); }
+.detail-title { font-size: 40px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.2; margin-bottom: 16px; }
+.detail-summary { color: var(--muted); font-size: 17px; margin-bottom: 28px; }
+.info-box { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; padding: 24px; background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: 28px; }
+.info-row dt { color: var(--muted); font-size: 13px; margin-bottom: 4px; }
+.info-row dd { font-size: 17px; font-weight: 700; }
+.info-row.full { grid-column: 1 / -1; }
+.detail-actions { display: flex; gap: 12px; flex-wrap: wrap; }
+
+.btn { display: inline-flex; align-items: center; justify-content: center; padding: 14px 28px; border-radius: 999px; font-weight: 600; font-size: 15px; transition: all .2s; border: 1px solid transparent; }
+.btn-primary { background: var(--accent); color: #fff; }
+.btn-primary:hover { background: var(--accent-deep); }
+.btn-primary:disabled { background: #d6cfc4; cursor: not-allowed; }
+.btn-ghost { background: transparent; color: var(--ink); border-color: var(--line); }
+.btn-ghost:hover { border-color: var(--ink); }
+
+.detail-section { margin-top: 64px; padding-top: 64px; border-top: 1px solid var(--line); }
+.detail-section-title { font-size: 24px; font-weight: 800; margin-bottom: 24px; }
+.detail-body { font-size: 16px; color: #4a3f33; line-height: 1.85; white-space: pre-line; }
+
+.review-list { display: flex; flex-direction: column; gap: 16px; }
+.review-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 24px; }
+.review-head { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.review-author { font-weight: 700; }
+.stars { display: inline-flex; gap: 2px; }
+.star { color: var(--line); font-size: 16px; }
+.star.on { color: #e8a23a; }
+.review-body { color: var(--ink); font-size: 15px; line-height: 1.7; }
+.empty-msg { text-align: center; padding: 40px; color: var(--muted); background: var(--bg-alt); border-radius: var(--radius); }
+.state-msg { text-align: center; padding: 60px; color: var(--muted); }
+
+.cta-strip { background: var(--bg-alt); padding: 64px 24px; border-radius: var(--radius); margin-top: 80px; text-align: center; }
+.cta-strip h3 { font-size: 26px; font-weight: 800; margin-bottom: 12px; }
+.cta-strip p { color: var(--muted); margin-bottom: 24px; }
+
+.footer { background: var(--ink); color: #d8cfc2; padding: 48px 24px; }
+.footer-inner { max-width: 1100px; margin: 0 auto; text-align: center; }
+.footer-brand { font-weight: 700; color: #fff; margin-bottom: 8px; }
+.footer-meta { font-size: 14px; opacity: 0.85; margin-bottom: 12px; }
+.footer-copy { font-size: 13px; opacity: 0.6; }
+
+@media (max-width: 768px) {
+  .nav-inner { gap: 12px; padding: 12px 16px; }
+  .nav-links { gap: 12px; font-size: 14px; }
+  .detail { padding: 32px 16px 64px; }
+  .detail-hero { grid-template-columns: 1fr; gap: 24px; margin-bottom: 40px; }
+  .detail-title { font-size: 28px; }
+  .info-box { grid-template-columns: 1fr; gap: 12px; padding: 18px; }
+  .detail-section { margin-top: 48px; padding-top: 48px; }
+}
+</style>
+<script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+<script>if(window.Babel)Babel.disableScriptTags=true;</script>
+</head><body><div id="root"></div><script type="module">
+var __stripPlugin=function(){return{visitor:{ImportDeclaration:function(path){var src=path.node.source.value;if(src.indexOf("./")===0||src.indexOf("../")===0)path.remove();},ExportDefaultDeclaration:function(path){var decl=path.node.declaration;if(decl.type==="FunctionDeclaration"||decl.type==="ClassDeclaration"){path.replaceWith(decl);}else{path.replaceWith({type:"VariableDeclaration",kind:"var",declarations:[{type:"VariableDeclarator",id:{type:"Identifier",name:"_default"},init:decl}]});}},ExportNamedDeclaration:function(path){if(path.node.declaration){path.replaceWith(path.node.declaration);}else{path.remove();}},ExportAllDeclaration:function(path){path.remove();}}};};
+var __dedupePlugin=function(){var _s={};return{visitor:{VariableDeclaration:function(p){if(p.parent.type!=="Program")return;if(p.node.kind!=="const"&&p.node.kind!=="let")return;var kept=[];for(var i=0;i<p.node.declarations.length;i++){var d=p.node.declarations[i];var n=d.id&&d.id.type==="Identifier"?d.id.name:null;if(n&&_s[n]){}else{if(n)_s[n]=true;kept.push(d);}}if(kept.length===0){p.remove();}else{p.node.declarations=kept;}}}}};
+var __jsxDecodePlugin=function(){function _d(v){v=v.replace(/\\u\{([0-9a-fA-F]+)\}/g,function(_,h){return String.fromCodePoint(parseInt(h,16));});v=v.replace(/\\u([0-9a-fA-F]{4})/g,function(_,h){return String.fromCharCode(parseInt(h,16));});return v;}return{visitor:{JSXText:function(p){p.node.value=_d(p.node.value);},StringLiteral:function(p){if(!p.parent||p.parent.type!=="JSXAttribute")return;p.node.value=_d(p.node.value);}}}};
+var __code="import React from 'https://esm.sh/react';\nimport ReactDOM from 'https://esm.sh/react-dom/client';\nimport { useState, useEffect, useMemo } from 'https://esm.sh/react';\n\nconst CLASSES_DB_ID = '여기에_CLASSES_DB_ID_입력';\nconst REVIEWS_DB_ID = '여기에_REVIEWS_DB_ID_입력';\n\nfunction extractDbId(raw) {\n  if (!raw) return raw;\n  const s = raw.replace(/-/g, '');\n  const m = s.match(/([a-f0-9]{32})/);\n  return m ? m[1] : raw;\n}\n\nfunction getValue(prop) {\n  if (!prop) return '';\n  switch (prop.type) {\n    case 'title': return prop.title.map(t => t.plain_text).join('');\n    case 'rich_text': return prop.rich_text.map(t => t.plain_text).join('');\n    case 'number': return prop.number ?? '';\n    case 'select': return prop.select?.name ?? '';\n    case 'date': return prop.date?.start ?? '';\n    case 'checkbox': return prop.checkbox === true;\n    case 'url': return prop.url ?? '';\n    case 'status': return prop.status?.name ?? '';\n    case 'relation': return prop.relation?.[0]?.id ?? '';\n    case 'files': {\n      const f = prop.files?.[0];\n      if (!f) return '';\n      return f.type === 'external' ? f.external.url : f.file?.url ?? '';\n    }\n    default: return '';\n  }\n}\n\nconst FALLBACK_CLASSES = [\n  { id: 'c1', 제목: '통영클 2기 — 8주 영어 습관 기르기', 설명: '주 1회 90분 라이브 + 팟캐스트·셰도잉·ChatGPT 표현 정리 루틴화.\\n\\n매주 통역사가 직접 큐레이션한 팟캐스트 한 편을 받아쓰기·셰도잉 루틴으로 익히고, ChatGPT를 활용해 자연스러운 표현을 정리합니다. 주 1회 90분 라이브 수업 + 주중 과제로 8주 동안 영어 습관을 단단히 만들어요.\\n\\n대상: 영어 공부를 매번 포기해온 분, 일상에서 진짜 쓰는 영어를 익히고 싶은 분.', 일정: '2026-05-12 (8주)', 정원: 8, 가격: '200,000원', 이미지: 'https://images.unsplash.com/photo-1546410531-bb4caa6b424d?w=900', 상태: '모집중' },\n  { id: 'c2', 제목: '주 2회 여행영어 A부터 Z까지', 설명: '탑승수속·기내·호텔·식당 상황별 표현, 진짜 쓰는 한 마디씩.\\n\\n공항에서 호텔, 식당, 관광지까지 — 여행지에서 실제 마주치는 상황을 시나리오로 익힙니다. \"탑승 수속 어디에서 해요?\", \"통로 쪽 자리 주세요\", \"이 가격에 조식 포함인가요?\" 같이 회화책에서는 잘 안 다루는 자연스러운 한 마디를 통역사가 골라드려요.\\n\\n대상: 다음 여행 전에 실전 표현을 정리해두고 싶은 분.', 일정: '2026-05-20 (4주)', 정원: 10, 가격: '120,000원', 이미지: 'https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=900', 상태: '모집중' },\n  { id: 'c3', 제목: '통역사의 영어 클럽 1기 (VOD)', 설명: '150일 무제한 수강. 통역사 큐레이션 자료 + 받아쓰기·셰도잉 루틴.\\n\\n1기 라이브 클래스를 그대로 녹화한 VOD 패키지입니다. 주차별 강의 영상, 통역사 큐레이션 자료(팟캐스트·기사 발췌·표현 정리), 받아쓰기·셰도잉 워크시트가 포함되어 150일 동안 자유롭게 수강할 수 있어요.\\n\\n대상: 본인 페이스대로 통역사 영어 큐레이션을 경험해보고 싶은 분.', 일정: '상시 수강', 정원: 999, 가격: '180,000원', 이미지: 'https://images.unsplash.com/photo-1434030216411-0b793f4b4173?w=900', 상태: '마감' },\n];\n\nconst FALLBACK_REVIEWS = [\n  { id: 'r1', 이름: '김민지', 별점: 5, 후기: '통역사님이 직접 골라주신 자료라 그런지 매주 듣는 팟캐스트 한 편이 진짜 도움됐어요.', 클래스: 'c1', 클래스명: '통영클 2기 — 8주 영어 습관 기르기', 공개여부: true },\n  { id: 'r2', 이름: '박서연', 별점: 5, 후기: '셰도잉과 받아쓰기를 루틴으로 만들어주셔서 8주 동안 한 번도 안 빠지고 끝까지 했어요.', 클래스: 'c1', 클래스명: '통영클 2기 — 8주 영어 습관 기르기', 공개여부: true },\n  { id: 'r3', 이름: '이준호', 별점: 5, 후기: '여행 가서 진짜 그 표현 그대로 써먹었습니다. 회화책에서는 못 보던 자연스러운 한 마디들.', 클래스: 'c2', 클래스명: '주 2회 여행영어 A부터 Z까지', 공개여부: true },\n  { id: 'r4', 이름: '최예진', 별점: 5, 후기: 'VOD라 부담 없이 시작했는데 자료 퀄리티가 좋아서 라이브 2기도 신청했어요.', 클래스: 'c3', 클래스명: '통역사의 영어 클럽 1기 (VOD)', 공개여부: true },\n];\n\nfunction parseClass(page) {\n  const p = page.properties;\n  return {\n    id: page.id,\n    제목: getValue(p['제목']),\n    설명: getValue(p['설명']),\n    일정: getValue(p['일정']),\n    정원: getValue(p['정원']),\n    가격: getValue(p['가격']),\n    이미지: getValue(p['이미지']),\n    상태: getValue(p['상태']) || '모집중',\n  };\n}\n\nfunction parseReview(page) {\n  const p = page.properties;\n  const star = getValue(p['별점']);\n  let num = Number(star);\n  if (!num && typeof star === 'string') num = (star.match(/⭐/g) || []).length || 5;\n  const relProp = p['클래스'];\n  let classRef = '';\n  if (relProp) {\n    if (relProp.type === 'relation') classRef = relProp.relation?.[0]?.id ?? '';\n    else if (relProp.type === 'select') classRef = relProp.select?.name ?? '';\n  }\n  return {\n    id: page.id,\n    이름: getValue(p['이름']),\n    별점: num || 5,\n    후기: getValue(p['후기']),\n    클래스: classRef,\n    공개여부: p['공개여부']?.checkbox !== false,\n  };\n}\n\nfunction useNotionDb(rawId, fallback, parse, queryBody) {\n  const [items, setItems] = useState(fallback);\n  const [loading, setLoading] = useState(true);\n  useEffect(() => {\n    const id = extractDbId(rawId);\n    if (!id || id.includes('여기에')) {\n      setLoading(false);\n      return;\n    }\n    fetch(`/api/notion/databases/${id}/query`, {\n      method: 'POST',\n      headers: { 'Content-Type': 'application/json' },\n      body: JSON.stringify(queryBody || { page_size: 100 }),\n    })\n      .then(r => r.json())\n      .then(data => {\n        if (Array.isArray(data?.results) && data.results.length > 0) {\n          setItems(data.results.map(parse));\n        }\n      })\n      .catch(() => {})\n      .finally(() => setLoading(false));\n  }, [rawId]);\n  return { items, loading };\n}\n\nfunction getCurrentClassId() {\n  if (typeof window === 'undefined') return null;\n  const seg = window.location.pathname.split('/').filter(Boolean);\n  const i = seg.indexOf('classes');\n  if (i >= 0 && seg[i + 1]) return seg[i + 1];\n  return null;\n}\n\nfunction Nav() {\n  return (\n    <header className=\"nav\">\n      <div className=\"nav-inner\">\n        <a href=\"/\" className=\"nav-logo\">psst</a>\n        <nav className=\"nav-links\">\n          <a href=\"/\">클래스</a>\n          <a href=\"/reviews\">후기</a>\n          <a href=\"/faq\">FAQ</a>\n        </nav>\n        <a href=\"/apply\" className=\"nav-cta\">신청하기</a>\n      </div>\n    </header>\n  );\n}\n\nfunction Footer() {\n  return (\n    <footer className=\"footer\">\n      <div className=\"footer-inner\">\n        <p className=\"footer-brand\">psst</p>\n        <p className=\"footer-meta\">통역사의 영어 큐레이션 · 운영 문의 linguacura@gmail.com</p>\n        <p className=\"footer-copy\">© 2026 psst. All rights reserved.</p>\n      </div>\n    </footer>\n  );\n}\n\nfunction StarRow({ count }) {\n  const n = Math.max(0, Math.min(5, Number(count) || 0));\n  return (\n    <span className=\"stars\" aria-label={`별점 ${n}점`}>\n      {[0,1,2,3,4].map(i => <span key={i} className={i < n ? 'star on' : 'star'}>★</span>)}\n    </span>\n  );\n}\n\nfunction handleImgError(e) { e.currentTarget.style.visibility = 'hidden'; }\n\nfunction ClassDetail() {\n  const { items: classes, loading } = useNotionDb(CLASSES_DB_ID, FALLBACK_CLASSES, parseClass);\n  const { items: reviews } = useNotionDb(REVIEWS_DB_ID, FALLBACK_REVIEWS, parseReview);\n\n  const currentId = getCurrentClassId();\n  const item = useMemo(() => {\n    if (!classes.length) return null;\n    if (currentId) {\n      const found = classes.find(c => c.id === currentId);\n      if (found) return found;\n    }\n    return classes[0];\n  }, [classes, currentId]);\n\n  const classReviews = useMemo(() => {\n    if (!item) return [];\n    return reviews.filter(r => r.공개여부 !== false && (r.클래스 === item.id || r.클래스 === item.제목));\n  }, [reviews, item]);\n\n  if (loading) return <div className=\"state-msg\">불러오는 중...</div>;\n  if (!item) return <div className=\"state-msg\">클래스 정보를 찾을 수 없습니다.</div>;\n\n  const isClosed = item.상태 === '마감' || item.상태 === '종료';\n\n  return (\n    <section className=\"detail\">\n      <div className=\"detail-inner\">\n        <nav className=\"breadcrumb\">\n          <a href=\"/\">홈</a>\n          <span className=\"breadcrumb-sep\">/</span>\n          <a href=\"/\">클래스</a>\n          <span className=\"breadcrumb-sep\">/</span>\n          <span>{item.제목}</span>\n        </nav>\n\n        <div className=\"detail-hero\">\n          <div className=\"detail-thumb\">\n            {item.이미지 ? (\n              <img src={item.이미지} alt={item.제목} onError={handleImgError} />\n            ) : (\n              <div className=\"detail-thumb-placeholder\">📷</div>\n            )}\n          </div>\n          <div>\n            <span className={`detail-status ${isClosed ? 'is-closed' : ''}`}>{item.상태}</span>\n            <h1 className=\"detail-title\">{item.제목}</h1>\n            <p className=\"detail-summary\">{(item.설명 || '').split('\\n')[0]}</p>\n            <dl className=\"info-box\">\n              <div className=\"info-row\"><dt>일정</dt><dd>{item.일정 || '미정'}</dd></div>\n              <div className=\"info-row\"><dt>정원</dt><dd>{item.정원 || '-'}명</dd></div>\n              <div className=\"info-row\"><dt>가격</dt><dd>{item.가격 || '-'}</dd></div>\n              <div className=\"info-row\"><dt>상태</dt><dd>{item.상태}</dd></div>\n            </dl>\n            <div className=\"detail-actions\">\n              <a href={`/apply?class=${encodeURIComponent(item.제목)}`} className=\"btn btn-primary\" aria-disabled={isClosed}>{isClosed ? '모집 마감' : '이 클래스 신청하기'}</a>\n              <a href=\"/reviews\" className=\"btn btn-ghost\">후기 모두 보기</a>\n            </div>\n          </div>\n        </div>\n\n        <div className=\"detail-section\">\n          <h2 className=\"detail-section-title\">클래스 소개</h2>\n          <div className=\"detail-body\">{item.설명 || '상세 설명이 곧 업데이트됩니다.'}</div>\n        </div>\n\n        <div className=\"detail-section\">\n          <h2 className=\"detail-section-title\">수강생 후기 ({classReviews.length})</h2>\n          {classReviews.length === 0 ? (\n            <div className=\"empty-msg\">아직 등록된 후기가 없습니다. 첫 후기의 주인공이 되어주세요.</div>\n          ) : (\n            <div className=\"review-list\">\n              {classReviews.map(r => (\n                <article key={r.id} className=\"review-card\">\n                  <div className=\"review-head\">\n                    <span className=\"review-author\">{r.이름}</span>\n                    <StarRow count={r.별점} />\n                  </div>\n                  <p className=\"review-body\">{r.후기}</p>\n                </article>\n              ))}\n            </div>\n          )}\n        </div>\n\n        <div className=\"cta-strip\">\n          <h3>통역사가 큐레이션한 영어, 오늘부터 시작해보세요.</h3>\n          <p>라이브 클래스·VOD·맞춤 강의 모두 김다빈 통역사가 직접 안내드려요.</p>\n          <a href={`/apply?class=${encodeURIComponent(item.제목)}`} className=\"btn btn-primary\">신청 폼으로 이동</a>\n        </div>\n      </div>\n    </section>\n  );\n}\n\nfunction App() {\n  return (\n    <div className=\"app\">\n      <Nav />\n      <main><ClassDetail /></main>\n      <Footer />\n    </div>\n  );\n}\n\nReactDOM.createRoot(document.getElementById('root')).render(<App />);";
+var __result=Babel.transform(__code,{filename:"app.tsx",presets:["react","typescript"],plugins:[__stripPlugin,__dedupePlugin,__jsxDecodePlugin],generatorOpts:{jsescOption:{minimal:true}},sourceType:"module"});
+var __s=document.createElement("script");__s.type="module";__s.textContent=__result.code;document.head.appendChild(__s);
+</script>
+</body></html>
